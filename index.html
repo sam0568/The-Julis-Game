@@ -1,0 +1,1043 @@
+﻿
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>The JULIS ISLAND</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+
+    :root {
+      --red: #c52a1d;
+      --red-dark: #7b130d;
+      --gold: #ffcf3d;
+      --ink: #2d110d;
+      --panel: rgba(255, 247, 236, 0.95);
+      --poke-blue: #2a75bb;
+      --poke-blue-dark: #1f5a91;
+      --poke-cream: #fff6e7;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Press Start 2P", monospace;
+      background:
+        radial-gradient(circle at 20% 15%, #4f1b12 0%, #2a0b06 35%, #180603 100%);
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.13;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.08) 0px,
+          rgba(255, 255, 255, 0.08) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      mix-blend-mode: soft-light;
+    }
+
+    #app {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(255, 153, 102, 0.28), rgba(28, 7, 5, 0.95) 40%, rgba(8, 2, 1, 0.98)),
+        linear-gradient(180deg, #1b0604, #080202);
+    }
+
+    .intro-card {
+      width: min(820px, 100%);
+      border: 5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 10px 0 var(--ink), 0 20px 34px rgba(0, 0, 0, 0.34);
+      background: linear-gradient(180deg, var(--red), var(--red-dark));
+      padding: 14px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .intro-card::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 2px dashed rgba(255, 235, 196, 0.4);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .intro-title {
+      margin: 0 0 8px;
+      font-size: clamp(14px, 4vw, 28px);
+      color: var(--gold);
+      text-shadow: 2px 2px 0 var(--ink);
+      text-align: center;
+    }
+
+    .intro-line,
+    .intro-sub {
+      margin: 0 0 10px;
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      background: #fff;
+      color: #1a0a07;
+      padding: 10px;
+      line-height: 1.6;
+      font-size: clamp(8px, 2.4vw, 10px);
+      min-height: 3.1em;
+    }
+
+    .intro-sub {
+      background: #fdead2;
+      min-height: 4.6em;
+    }
+
+    .overlay.hide {
+      animation: introFadeOut 0.8s ease forwards;
+      pointer-events: none;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      border: 3px solid var(--ink);
+      border-radius: 9px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0)),
+        linear-gradient(180deg, var(--poke-blue), var(--poke-blue-dark));
+      color: #fff;
+      font-family: inherit;
+      font-size: clamp(8px, 2.2vw, 10px);
+      min-height: 44px;
+      padding: 9px 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .hud {
+      position: fixed;
+      left: 50%;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 6;
+      width: min(980px, calc(100vw - 16px));
+      border: 4px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 0 6px 0 var(--ink);
+      background: var(--panel);
+      padding: 10px;
+      color: #220d09;
+      font-size: clamp(8px, 2.2vw, 10px);
+      line-height: 1.6;
+      display: none;
+      position: fixed;
+    }
+
+    .hud::before {
+      content: "RPG LOG";
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 4px 6px;
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ffd25a, #e5aa2b);
+      color: #2d110d;
+      font-size: 8px;
+    }
+
+    .title-pill {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      border: 4px solid var(--ink);
+      border-radius: 11px;
+      box-shadow: 0 6px 0 var(--ink);
+      background: linear-gradient(180deg, #ef5a30, #ba2518);
+      color: #fff7dd;
+      padding: 10px 12px;
+      font-size: clamp(8px, 2.3vw, 11px);
+      max-width: calc(100vw - 20px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: none;
+      animation: titleFloat 2.8s ease-in-out infinite;
+    }
+
+    .weekly-note {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 50;
+      display: none;
+      width: min(780px, calc(100vw - 16px));
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffe39b, #f7bf4b);
+      box-shadow: 0 5px 0 var(--ink);
+      color: #2d110d;
+      padding: 8px 10px;
+      font-size: clamp(8px, 2vw, 9px);
+      line-height: 1.5;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .weekly-note.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .menu-btn {
+      position: fixed;
+      right: 10px;
+      top: calc(10px + env(safe-area-inset-top));
+      z-index: 7;
+      display: none;
+    }
+
+    .juli-card {
+      position: fixed;
+      left: 10px;
+      top: calc(10px + env(safe-area-inset-top));
+      z-index: 7;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      border: 5px solid var(--ink);
+      border-radius: 11px;
+      box-shadow: 0 6px 0 var(--ink), 0 0 0 2px rgba(255, 214, 156, 0.55), 0 12px 24px rgba(0, 0, 0, 0.28);
+      background: var(--panel);
+      color: #220d09;
+      padding: 7px;
+      max-width: min(320px, calc(100vw - 20px));
+      font-size: clamp(8px, 2vw, 10px);
+      line-height: 1.45;
+      background:
+        linear-gradient(180deg, rgba(255, 214, 156, 0.5), rgba(255, 255, 255, 0)),
+        var(--panel);
+    }
+
+    .juli-card strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: clamp(9px, 2.2vw, 11px);
+      color: #8f1f15;
+    }
+
+    .juli-card img {
+      width: 64px;
+      height: 64px;
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      object-fit: cover;
+      background: #f8e4cc;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px rgba(255, 222, 151, 0.7);
+    }
+
+    .dex-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(3px);
+    }
+
+    .dex-overlay.show {
+      display: flex;
+    }
+
+    .dex-panel {
+      width: min(900px, 100%);
+      max-height: min(86dvh, 900px);
+      overflow: auto;
+      border: 5px solid var(--ink);
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 80% 0%, rgba(255, 204, 82, 0.2), transparent 35%),
+        linear-gradient(180deg, var(--red), var(--red-dark));
+      box-shadow: 0 10px 0 var(--ink);
+      color: #fff;
+      padding: 10px;
+      position: relative;
+    }
+
+    .dex-panel::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 2px solid rgba(255, 236, 198, 0.45);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .dex-title {
+      margin: 0 0 10px;
+      font-size: clamp(10px, 2.8vw, 14px);
+      color: var(--gold);
+      text-shadow: 2px 2px 0 var(--ink);
+      letter-spacing: 0.8px;
+      position: relative;
+      padding-left: 16px;
+    }
+
+    .dex-title::before {
+      content: "◆";
+      position: absolute;
+      left: 0;
+      color: #ffe9bf;
+    }
+
+    .dex-selected {
+      margin: 0 0 10px;
+      padding: 8px;
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      background: #fff4e2;
+      color: #220d09;
+      line-height: 1.6;
+      font-size: clamp(8px, 2.1vw, 10px);
+      min-height: 52px;
+    }
+
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dex-item {
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      background: #fff;
+      color: #220d09;
+      font-family: inherit;
+      font-size: 8px;
+      padding: 8px;
+      min-height: 126px;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .dex-item img {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border: 2px solid var(--ink);
+      border-radius: 7px;
+      display: block;
+      margin: 0 auto 6px;
+      background: #f8e4cc;
+    }
+
+    .menu-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .menu-option {
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      background: #fff4e2;
+      color: #220d09;
+      font-family: inherit;
+      font-size: clamp(8px, 2.2vw, 10px);
+      min-height: 46px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.6;
+      position: relative;
+      padding-left: 28px;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .menu-option::before {
+      content: "▶";
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #b92217;
+    }
+
+    .menu-option:hover {
+      transform: translateX(2px);
+      filter: brightness(1.03);
+    }
+
+    @media (max-width: 768px) {
+      .intro-card { border-width: 4px; }
+      .title-pill { border-width: 3px; }
+      .menu-btn {
+        top: calc(58px + env(safe-area-inset-top));
+        bottom: auto;
+        right: 8px;
+      }
+      .weekly-note {
+        top: calc(104px + env(safe-area-inset-top));
+        bottom: auto;
+        width: calc(100vw - 16px);
+        padding: 7px 8px;
+      }
+      .juli-card {
+        top: calc(58px + env(safe-area-inset-top));
+        bottom: auto;
+        left: 8px;
+        max-width: min(62vw, 240px);
+        padding: 6px;
+      }
+      .juli-card img { width: 52px; height: 52px; }
+      .hud {
+        left: 8px;
+        right: 8px;
+        width: auto;
+        transform: none;
+        border-width: 3px;
+        padding: 8px;
+      }
+      .dex-panel { border-width: 4px; }
+      .dex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 430px) {
+      .weekly-note {
+        top: calc(96px + env(safe-area-inset-top));
+        font-size: 7px;
+      }
+      .juli-card {
+        max-width: min(60vw, 220px);
+      }
+    }
+
+    @keyframes introFadeOut {
+      to {
+        opacity: 0;
+        transform: scale(1.02);
+      }
+    }
+
+    @keyframes titleFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-2px); }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="intro" class="overlay">
+    <div class="intro-card">
+      <h1 class="intro-title">The Julis Island</h1>
+      <p id="introLine" class="intro-line">Toca Iniciar juego para comenzar.</p>
+      <div class="actions">
+        <button id="startBtn" class="btn">Iniciar juego</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="title" class="title-pill">Bienvenida a Villa Espumilla</div>
+  <div id="weeklyNote" class="weekly-note">Nota: Todas las semanas hay un nuevo personaje en la PersonajeDex.</div>
+
+  <div id="juliCard" class="juli-card">
+    <img src="juli.png" alt="Sprite Juli" />
+    <div><strong>Juli</strong>Entrenadora del reino</div>
+  </div>
+
+  <button id="openMenuBtn" class="btn menu-btn">Menu</button>
+
+  <div id="hud" class="hud">
+    Explora la isla: con 1 dedo giras, con 2 dedos haces zoom y desplazas.
+  </div>
+
+  <div id="menuOverlay" class="dex-overlay">
+    <div class="dex-panel">
+      <h2 class="dex-title">Menu Principal</h2>
+      <div class="menu-list">
+        <button id="menuDexBtn" class="menu-option">PersonajeDex</button>
+        <button id="menuCasitasBtn" class="menu-option">Casitas</button>
+        <button id="menuCloseBtn" class="menu-option">Cerrar menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dexOverlay" class="dex-overlay">
+    <div class="dex-panel">
+      <h2 class="dex-title">PersonajeDex</h2>
+      <p id="dexSelected" class="dex-selected">Elige un personaje. Nota: Todas las semanas hay un nuevo personaje en la PersonajeDex.</p>
+      <div id="dexGrid" class="dex-grid"></div>
+      <div class="actions">
+        <button id="closeDexBtn" class="btn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="casitasOverlay" class="dex-overlay">
+    <div class="dex-panel">
+      <h2 class="dex-title">Casitas</h2>
+      <p id="casitaInfo" class="dex-selected">Cada casita representa una parte especial de su personalidad.</p>
+      <div id="casitasGrid" class="dex-grid"></div>
+      <div class="actions">
+        <button id="closeCasitasBtn" class="btn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+    const MUSIC_PATH = "mi_cancion.mp3";
+    const INTRO_VOICE_PATH = "intro_relator.mp3";
+    const MODEL_PATH = "castle_town.glb";
+    const FALLBACK_IMAGE = "juli.png";
+    const CHARACTERS = [
+      {
+        name: "Camilo Madrigal",
+        image: "camilo.jpg",
+        info: "Encanto - carismatico, bromista y protector."
+      },
+      {
+        name: "Luca Couffaine",
+        image: "images.jpg",
+        info: "Miraculous - musico, sensible y leal."
+      },
+      {
+        name: "Tobio Kageyama",
+        image: "tobio.jpg",
+        info: "Haikyuu - disciplinado y ultra competitivo."
+      }
+    ];
+    const CASITAS = [
+      {
+        name: "Casita Creativa",
+        text: "Siempre imagina cosas nuevas y vuelve especial cualquier detalle.",
+        traits: "Creativa, artistica, detallista"
+      },
+      {
+        name: "Casita Dulce",
+        text: "Tiene una energia tierna y hace sentir bien a quienes la rodean.",
+        traits: "Dulce, empatica, protectora"
+      },
+      {
+        name: "Casita Aventurera",
+        text: "Le encanta descubrir lugares y vivir momentos memorables.",
+        traits: "Valiente, curiosa, espontanea"
+      },
+      {
+        name: "Casita Leal",
+        text: "Siempre esta cuando se la necesita y cuida mucho a los suyos.",
+        traits: "Leal, genuina, companera"
+      }
+    ];
+
+    const app = document.getElementById("app");
+    const intro = document.getElementById("intro");
+    const introLine = document.getElementById("introLine");
+    const startBtn = document.getElementById("startBtn");
+    const title = document.getElementById("title");
+    const weeklyNote = document.getElementById("weeklyNote");
+    const hud = document.getElementById("hud");
+    const juliCard = document.getElementById("juliCard");
+    const openMenuBtn = document.getElementById("openMenuBtn");
+    const menuOverlay = document.getElementById("menuOverlay");
+    const menuDexBtn = document.getElementById("menuDexBtn");
+    const menuCasitasBtn = document.getElementById("menuCasitasBtn");
+    const menuCloseBtn = document.getElementById("menuCloseBtn");
+    const dexOverlay = document.getElementById("dexOverlay");
+    const dexGrid = document.getElementById("dexGrid");
+    const dexSelected = document.getElementById("dexSelected");
+    const closeDexBtn = document.getElementById("closeDexBtn");
+    const casitasOverlay = document.getElementById("casitasOverlay");
+    const casitasGrid = document.getElementById("casitasGrid");
+    const casitaInfo = document.getElementById("casitaInfo");
+    const closeCasitasBtn = document.getElementById("closeCasitasBtn");
+
+    const isMobile = matchMedia("(max-width:768px)").matches;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lowSpecCPU = typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4;
+    const lowSpecRAM = typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4;
+    const lowPowerMode = isMobile || reducedMotion || lowSpecCPU || lowSpecRAM;
+    const maxPixelRatio = lowPowerMode ? 1.25 : 1.8;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0xf4c39b, 25, 180);
+
+    const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.001, 900);
+    camera.position.set(isMobile ? 14 : 22, isMobile ? 11 : 17, isMobile ? 14 : 20);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: !lowPowerMode, powerPreference: "high-performance" });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, maxPixelRatio));
+    renderer.shadowMap.enabled = false;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
+    app.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.enablePan = true;
+    controls.enableZoom = true;
+    controls.screenSpacePanning = true;
+    controls.minDistance = 0.001;
+    controls.maxDistance = 120;
+    controls.maxPolarAngle = Math.PI * 0.995;
+    controls.zoomToCursor = true;
+    controls.target.set(0, 5.8, 0);
+    controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+
+    function applyResponsiveDistances() {
+      const mobileNow = matchMedia("(max-width:768px)").matches;
+      camera.fov = mobileNow ? 66 : 60;
+      camera.updateProjectionMatrix();
+      controls.maxDistance = mobileNow ? 85 : 120;
+      controls.rotateSpeed = mobileNow ? 0.78 : 0.95;
+      controls.panSpeed = mobileNow ? 0.78 : 1.0;
+      controls.zoomSpeed = mobileNow ? 0.78 : 1.0;
+      controls.dampingFactor = mobileNow ? 0.1 : 0.08;
+    }
+    applyResponsiveDistances();
+
+    scene.add(new THREE.HemisphereLight(0xffe6cd, 0x7a4b31, 1.18));
+
+    const sun = new THREE.DirectionalLight(0xffffff, 1.35);
+    sun.position.set(20, 30, 14);
+    scene.add(sun);
+
+    function createSky() {
+      const geo = new THREE.SphereGeometry(260, 36, 24);
+      const mat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        uniforms: {
+          topColor: { value: new THREE.Color("#792017") },
+          midColor: { value: new THREE.Color("#d04e24") },
+          bottomColor: { value: new THREE.Color("#ffd6a3") }
+        },
+        vertexShader: `varying vec3 vPos; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vPos = w.xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);} `,
+        fragmentShader: `uniform vec3 topColor; uniform vec3 midColor; uniform vec3 bottomColor; varying vec3 vPos; void main(){ float h = clamp(normalize(vPos + vec3(0.0,120.0,0.0)).y, 0.0, 1.0); vec3 c = mix(bottomColor, midColor, h); c = mix(c, topColor, h*0.72); gl_FragColor = vec4(c,1.0);} `
+      });
+      scene.add(new THREE.Mesh(geo, mat));
+    }
+
+    function createIsland() {
+      const group = new THREE.Group();
+
+      const top = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(5.2, 2),
+        new THREE.MeshStandardMaterial({ color: 0x8b3f2d, roughness: 0.95, metalness: 0 })
+      );
+      top.scale.y = 0.45;
+      top.position.y = 3.7;
+
+      const grass = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(4.8, 2),
+        new THREE.MeshStandardMaterial({ color: 0xc26d3b, roughness: 0.9, metalness: 0 })
+      );
+      grass.scale.set(1.02, 0.28, 1.02);
+      grass.position.y = 4.55;
+
+      const bottom = new THREE.Mesh(
+        new THREE.ConeGeometry(3.8, 8.2, 9),
+        new THREE.MeshStandardMaterial({ color: 0x4b3026, roughness: 0.98, metalness: 0 })
+      );
+      bottom.position.y = 0.9;
+
+      group.add(top, grass, bottom);
+      scene.add(group);
+      return group;
+    }
+
+    function createParticles() {
+      const count = lowPowerMode ? 180 : 420;
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      const palette = [new THREE.Color("#fff0d8"), new THREE.Color("#ffb96f"), new THREE.Color("#ff8354")];
+
+      for (let i = 0; i < count; i++) {
+        const i3 = i * 3;
+        pos[i3] = (Math.random() - 0.5) * 70;
+        pos[i3 + 1] = Math.random() * 32 - 2;
+        pos[i3 + 2] = (Math.random() - 0.5) * 70;
+
+        const c = palette[(Math.random() * palette.length) | 0];
+        col[i3] = c.r;
+        col[i3 + 1] = c.g;
+        col[i3 + 2] = c.b;
+      }
+
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+
+      const mat = new THREE.PointsMaterial({
+        size: 0.12,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.38,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const points = new THREE.Points(geo, mat);
+      scene.add(points);
+      return points;
+    }
+
+    function getPlacementBox(root) {
+      const box = new THREE.Box3();
+      box.makeEmpty();
+      let found = false;
+
+      root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const label = `${obj.name || ""} ${obj.parent?.name || ""}`.toLowerCase();
+        if (label.includes("cloud")) return;
+        box.expandByObject(obj);
+        found = true;
+      });
+
+      return found ? box : new THREE.Box3().setFromObject(root);
+    }
+
+    function loadModelAboveIsland() {
+      const loader = new GLTFLoader();
+      loader.load(
+        MODEL_PATH,
+        (gltf) => {
+          const model = gltf.scene;
+          const initialBox = getPlacementBox(model);
+          const size = initialBox.getSize(new THREE.Vector3());
+
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const targetSize = 18.5;
+          const scale = targetSize / maxDim;
+          model.scale.setScalar(scale);
+
+          model.traverse((obj) => {
+            if (!obj.isMesh) return;
+            obj.castShadow = false;
+            obj.receiveShadow = false;
+          });
+
+          let box = getPlacementBox(model);
+          const center = box.getCenter(new THREE.Vector3());
+          model.position.x -= center.x;
+          model.position.z -= center.z;
+
+          box = getPlacementBox(model);
+          const islandTopY = 5.35;
+          model.position.y += islandTopY - box.min.y;
+
+          island.add(model);
+          controls.target.set(0, islandTopY + 1.15, 0);
+        },
+        undefined,
+        () => {}
+      );
+    }
+
+    function imgOrFallback(src) {
+      return src || FALLBACK_IMAGE;
+    }
+
+    function renderDex() {
+      dexGrid.innerHTML = "";
+      for (const character of CHARACTERS) {
+        const btn = document.createElement("button");
+        btn.className = "dex-item";
+        btn.innerHTML = `
+          <img src="${imgOrFallback(character.image)}" alt="${character.name}" loading="lazy" />
+          <div>${character.name}</div>
+        `;
+
+        const img = btn.querySelector("img");
+        img.onerror = () => { img.src = FALLBACK_IMAGE; };
+
+        btn.addEventListener("click", () => {
+          dexSelected.textContent = `${character.name}: ${character.info}`;
+          hud.textContent = `Seleccionado: ${character.name}. Explora la isla y entra en las casitas.`;
+        });
+
+        dexGrid.appendChild(btn);
+      }
+    }
+
+    function renderCasitas() {
+      casitasGrid.innerHTML = "";
+      for (const casa of CASITAS) {
+        const btn = document.createElement("button");
+        btn.className = "dex-item";
+        btn.innerHTML = `<div>${casa.name}</div>`;
+        btn.addEventListener("click", () => {
+          casitaInfo.textContent = `${casa.name}: ${casa.text} (${casa.traits})`;
+          hud.textContent = `Visitaste ${casa.name}.`;
+        });
+        casitasGrid.appendChild(btn);
+      }
+    }
+
+
+    createSky();
+    const island = createIsland();
+    const particles = createParticles();
+    loadModelAboveIsland();
+    renderDex();
+    renderCasitas();
+
+    let audioReady = false;
+    let bgm = null;
+    let introVoice = null;
+    let cinematicActive = false;
+    let cinematicStart = 0;
+    const cinematicDuration = 6200;
+    const WEEKLY_NOTE_TEXT = "Notificacion: todas las semanas hay un nuevo personaje en la PersonajeDex.";
+    let weeklyNoteHideTimer = 0;
+    let weeklyNoteRepeatTimer = 0;
+    let isPageVisible = true;
+
+    function setupAudio() {
+      if (audioReady) return;
+      bgm = new Audio(MUSIC_PATH);
+      bgm.loop = true;
+      bgm.volume = 0.78;
+      bgm.preload = "auto";
+
+      introVoice = new Audio(INTRO_VOICE_PATH);
+      introVoice.loop = false;
+      introVoice.preload = "auto";
+      introVoice.volume = 1;
+
+      audioReady = true;
+    }
+
+    async function ensureBgmPlaying() {
+      setupAudio();
+      if (!isPageVisible) return;
+      if (bgm.paused) await bgm.play().catch(() => {});
+    }
+
+    function anyOverlayOpen() {
+      return menuOverlay.classList.contains("show") ||
+        dexOverlay.classList.contains("show") ||
+        casitasOverlay.classList.contains("show");
+    }
+
+    function syncControlsState() {
+      controls.enabled = !cinematicActive && !anyOverlayOpen();
+    }
+
+    function openOverlay(el) {
+      el.classList.add("show");
+      syncControlsState();
+    }
+
+    function closeOverlay(el) {
+      el.classList.remove("show");
+      syncControlsState();
+    }
+
+
+    function hideWeeklyNote() {
+      clearTimeout(weeklyNoteHideTimer);
+      weeklyNote.classList.remove("show");
+      setTimeout(() => {
+        weeklyNote.style.display = "none";
+      }, 300);
+    }
+
+    function showWeeklyNote(message = WEEKLY_NOTE_TEXT, visibleMs = 3600) {
+      clearTimeout(weeklyNoteHideTimer);
+      weeklyNote.textContent = message;
+      weeklyNote.style.display = "block";
+      requestAnimationFrame(() => weeklyNote.classList.add("show"));
+      weeklyNoteHideTimer = setTimeout(hideWeeklyNote, visibleMs);
+    }
+
+    function startWeeklyNoteLoop() {
+      clearInterval(weeklyNoteRepeatTimer);
+      showWeeklyNote();
+      weeklyNoteRepeatTimer = setInterval(() => showWeeklyNote(), 45000);
+    }
+
+    async function startGame() {
+      await ensureBgmPlaying();
+      bgm.volume = 0.6;
+
+      introLine.textContent = "Narrador: comienza la travesia por Villa Espumilla...";
+      await introVoice.play().catch(() => {});
+
+      cinematicActive = true;
+      cinematicStart = performance.now();
+      syncControlsState();
+
+      intro.classList.add("hide");
+      setTimeout(() => { intro.style.display = "none"; }, 820);
+
+      setTimeout(() => {
+        title.style.display = "block";
+        hud.style.display = "block";
+        juliCard.style.display = "flex";
+        openMenuBtn.style.display = "block";
+        startWeeklyNoteLoop();
+      }, 1000);
+    }
+
+    startBtn.addEventListener("click", startGame);
+
+    openMenuBtn.addEventListener("click", () => openOverlay(menuOverlay));
+    menuCloseBtn.addEventListener("click", () => closeOverlay(menuOverlay));
+    menuOverlay.addEventListener("click", (e) => {
+      if (e.target === menuOverlay) closeOverlay(menuOverlay);
+    });
+
+    menuDexBtn.addEventListener("click", () => {
+      closeOverlay(menuOverlay);
+      openOverlay(dexOverlay);
+    });
+    menuCasitasBtn.addEventListener("click", () => {
+      closeOverlay(menuOverlay);
+      openOverlay(casitasOverlay);
+    });
+
+    closeDexBtn.addEventListener("click", () => closeOverlay(dexOverlay));
+    dexOverlay.addEventListener("click", (e) => {
+      if (e.target === dexOverlay) closeOverlay(dexOverlay);
+    });
+
+    closeCasitasBtn.addEventListener("click", () => closeOverlay(casitasOverlay));
+    casitasOverlay.addEventListener("click", (e) => {
+      if (e.target === casitasOverlay) closeOverlay(casitasOverlay);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      isPageVisible = document.visibilityState === "visible";
+      if (!bgm) return;
+      if (!isPageVisible) {
+        bgm.pause();
+      } else if (!anyOverlayOpen()) {
+        bgm.play().catch(() => {});
+      }
+    });
+
+    addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (casitasOverlay.classList.contains("show")) return closeOverlay(casitasOverlay);
+      if (dexOverlay.classList.contains("show")) return closeOverlay(dexOverlay);
+      if (menuOverlay.classList.contains("show")) return closeOverlay(menuOverlay);
+    });
+
+    let resizeRaf = 0;
+    function onResize() {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        applyResponsiveDistances();
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight, false);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, maxPixelRatio));
+      });
+    }
+
+    addEventListener("resize", onResize, { passive: true });
+    addEventListener("orientationchange", () => setTimeout(onResize, 120), { passive: true });
+
+    function animate(t = 0) {
+      requestAnimationFrame(animate);
+
+      if (!isPageVisible) return;
+
+      island.position.y = Math.sin(t * 0.0009) * 0.35;
+      island.rotation.y += 0.0011;
+
+      if (!lowPowerMode) particles.rotation.y = t * 0.00005;
+
+      if (cinematicActive) {
+        const p = Math.min(1, (t - cinematicStart) / cinematicDuration);
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const radius = 23 - ease * 9;
+        const angle = -1.25 + ease * 1.9;
+        const height = 18 - ease * 7;
+
+        camera.position.set(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
+        camera.lookAt(0, 8.2, 0);
+
+        if (p >= 1) {
+          cinematicActive = false;
+          controls.target.set(0, 6.2, 0);
+          camera.position.set(11, 8.8, 11);
+          bgm.volume = 0.78;
+          syncControlsState();
+        }
+      } else {
+        controls.update();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
